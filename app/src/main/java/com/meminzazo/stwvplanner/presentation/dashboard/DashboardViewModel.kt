@@ -13,7 +13,7 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.meminzazo.stwvplanner.BuildConfig
 import com.meminzazo.stwvplanner.domain.model.Account
@@ -416,11 +416,9 @@ class DashboardViewModel @Inject constructor(
             _isLoading.value = true
             try {
                 val credentialManager = CredentialManager.create(activity)
-                val googleIdOption = GetGoogleIdOption.Builder()
-                    .setFilterByAuthorizedAccounts(false)
-                    .setServerClientId(context.getString(com.meminzazo.stwvplanner.R.string.default_web_client_id))
-                    .setAutoSelectEnabled(false) // Desactivamos auto-select para forzar el diálogo
-                    .build()
+                val googleIdOption = GetSignInWithGoogleOption.Builder(
+                    context.getString(com.meminzazo.stwvplanner.R.string.default_web_client_id)
+                ).build()
 
                 val request = GetCredentialRequest.Builder()
                     .addCredentialOption(googleIdOption)
