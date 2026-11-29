@@ -1,5 +1,9 @@
 # Changelog - STW V-Planner
 
+## [4.3.5] - 2026-11-29
+### Changed
+- **Validación del actualizador**: Se incrementó el `versionCode` a 13 y la versión a 4.3.5 para comprobar la detección numérica desde la versión 4.3.4 instalada.
+
 ## [4.3.4] - 2026-11-29
 ### Added
 - **Detección numérica de actualizaciones**: Las versiones publicadas en GitHub Releases ahora se comparan por sus componentes numéricos, evitando errores como considerar `4.10.0` anterior a `4.9.9`.
