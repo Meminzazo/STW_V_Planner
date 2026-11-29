@@ -1,5 +1,13 @@
 # Changelog - STW V-Planner
 
+## [4.3.4] - 2026-11-29
+### Added
+- **Detección numérica de actualizaciones**: Las versiones publicadas en GitHub Releases ahora se comparan por sus componentes numéricos, evitando errores como considerar `4.10.0` anterior a `4.9.9`.
+- **Descarga e instalación desde la app**: El aviso de nueva versión permite descargar el APK publicado e iniciar su instalación directamente.
+
+### Security
+- **Validación del APK**: Antes de instalar una actualización se comprueban el repositorio de origen, tamaño, huella SHA-256 cuando está disponible, paquete, `versionCode` superior y firma de la aplicación.
+
 ## [4.3.3] - 2026-11-29
 ### Fixed
 - **Respaldo al abrir la app**: Ahora utiliza directamente la misma operación de Firebase que el botón "Subir respaldo ahora" y se ejecuta en cada inicio cuando esta frecuencia está seleccionada.

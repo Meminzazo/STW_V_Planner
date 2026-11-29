@@ -541,7 +541,9 @@ class DashboardViewModel @Inject constructor(
     fun downloadAndInstall(context: Context, update: UpdateCheckResult.UpdateAvailable) {
         viewModelScope.launch {
             _uiEvent.emit(UiEvent.DownloadingUpdate(update.remoteVersionName))
-            updateRepository.downloadAndInstall(context, update.downloadUrl, update.remoteVersionName)
+            updateRepository.downloadAndInstall(context, update).exceptionOrNull()?.let {
+                _uiEvent.emit(UiEvent.ShowError(it.message ?: "No se pudo instalar la actualización"))
+            }
         }
     }
 
