@@ -33,6 +33,9 @@ interface AccountDao {
     @Query("SELECT * FROM accounts WHERE isDeleted = 0")
     suspend fun getAllAccounts(): List<AccountEntity>
 
+    @Query("SELECT * FROM accounts")
+    suspend fun getAllAccountsForBackup(): List<AccountEntity>
+
     @Query("SELECT * FROM accounts WHERE isSynced = 0")
     suspend fun getUnsyncedAccounts(): List<AccountEntity>
 

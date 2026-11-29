@@ -1,5 +1,12 @@
 # Changelog - STW V-Planner
 
+## [4.3.3] - 2026-11-29
+### Fixed
+- **Respaldo al abrir la app**: Ahora utiliza directamente la misma operación de Firebase que el botón "Subir respaldo ahora" y se ejecuta en cada inicio cuando esta frecuencia está seleccionada.
+- **Integridad del respaldo**: La lectura de cuentas y transacciones se realiza en una sola transacción de Room e incluye las cuentas eliminadas necesarias para conservar todas las relaciones.
+- **Restauración segura**: Validación reforzada de las relaciones entre cuentas y transacciones antes de reemplazar los datos locales.
+- **Reintentos automáticos**: Los respaldos periódicos limitan sus reintentos para evitar ejecuciones indefinidas ante errores permanentes.
+
 ## [4.3.2] - 2026-11-29
 ### Fixed
 - **Inicio de sesión con Google**: El selector de cuentas vuelve a mostrarse correctamente desde el acceso principal y la vinculación del modo invitado en Android 17 / One UI 9.

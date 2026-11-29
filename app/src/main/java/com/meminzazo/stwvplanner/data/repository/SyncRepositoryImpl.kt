@@ -99,10 +99,14 @@ class SyncRepositoryImpl @Inject constructor(
             backupRef.document("latest").set(metadata + if (chunks.size == 1) mapOf("data" to json) else emptyMap()).await()
             sharedViewRepository.refreshOwnedSharedViews(userId)
                 .onFailure { Log.w("SyncRepository", "Respaldo guardado, pero no se actualizaron las vistas compartidas", it) }
-            backupRef.document("staging_$backupId").delete().await()
-            if (previousBackupId != null && previousBackupId != backupId) {
-                val oldChunks = chunkRef.whereEqualTo("backupId", previousBackupId).get().await()
-                oldChunks.documents.forEach { it.reference.delete().await() }
+            try {
+                backupRef.document("staging_$backupId").delete().await()
+                if (previousBackupId != null && previousBackupId != backupId) {
+                    val oldChunks = chunkRef.whereEqualTo("backupId", previousBackupId).get().await()
+                    oldChunks.documents.forEach { it.reference.delete().await() }
+                }
+            } catch (e: Exception) {
+                Log.w("SyncRepository", "Respaldo guardado, pero falló la limpieza anterior", e)
             }
             Result.success(Unit)
         } catch (e: Exception) {
@@ -187,10 +191,10 @@ class SyncRepositoryImpl @Inject constructor(
         return restoreFromJson(json)
     }
 
-    private suspend fun backupToJson(): String {
-        val accounts = accountDao.getAllAccounts()
+    private suspend fun backupToJson(): String = db.withTransaction {
+        val accounts = accountDao.getAllAccountsForBackup()
         val transactions = transactionDao.getAllTransactionsList()
-        return com.google.gson.Gson().toJson(FullBackup(accounts, transactions))
+        Gson().toJson(FullBackup(accounts, transactions))
     }
 
     private suspend fun restoreFromJson(json: String): Result<Unit> {
@@ -223,10 +227,15 @@ class SyncRepositoryImpl @Inject constructor(
         val accountIds = backup.accounts.map { it.id }.toSet()
         val accountSyncIds = backup.accounts.map { it.syncId }.toSet()
         require(accountSyncIds.size == backup.accounts.size) { "syncId de cuenta duplicado" }
-        require(backup.accounts.none { it.name.isBlank() || it.syncId.isBlank() }) { "Cuenta inválida" }
+        require(backup.accounts.none { account ->
+            account.name.isBlank() || account.syncId.isBlank() ||
+                account.parentAccountId?.let { it !in accountIds } == true
+        }) { "Cuenta inválida" }
         require(backup.transactions.all { transaction ->
             transaction.syncId.isNotBlank() &&
-                (transaction.accountId in accountIds || transaction.accountSyncId in accountSyncIds) &&
+                transaction.accountId in accountIds &&
+                transaction.senderAccountId?.let { it !in accountIds } != true &&
+                transaction.receiverAccountId?.let { it !in accountIds } != true &&
                 transaction.amount >= 0 &&
                 transaction.description.isNotBlank()
         }) { "Transacción inválida o sin cuenta asociada" }

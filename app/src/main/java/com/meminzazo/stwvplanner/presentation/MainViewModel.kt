@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.meminzazo.stwvplanner.domain.model.User
 import com.meminzazo.stwvplanner.domain.repository.AuthRepository
+import com.meminzazo.stwvplanner.domain.repository.InfrastructureRequestRepository
+import com.meminzazo.stwvplanner.domain.repository.SyncRepository
+import com.meminzazo.stwvplanner.domain.usecase.BackupCoordinator
 import com.meminzazo.stwvplanner.domain.usecase.ScheduleReminderUseCase
 import com.meminzazo.stwvplanner.domain.usecase.ConfigureAutomaticBackupUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,6 +22,8 @@ import javax.inject.Inject
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val authRepository: AuthRepository,
+    private val syncRepository: SyncRepository,
+    private val infrastructureRepository: InfrastructureRequestRepository,
     private val scheduleReminderUseCase: ScheduleReminderUseCase,
     private val configureAutomaticBackupUseCase: ConfigureAutomaticBackupUseCase
 ) : ViewModel() {
@@ -33,10 +38,14 @@ class MainViewModel @Inject constructor(
     init {
         scheduleReminderUseCase()
         viewModelScope.launch {
-            combine(authRepository.currentUser, authRepository.isUserLocal) { user, isLocal ->
-                user != null && !isLocal
-            }.filter { it }.first()
-            configureAutomaticBackupUseCase.runOnAppOpenIfAllowed()
+            val user = combine(authRepository.currentUser, authRepository.isUserLocal) { user, isLocal ->
+                user.takeIf { it != null && !isLocal }
+            }.filter { it != null }.first() ?: return@launch
+            if (configureAutomaticBackupUseCase.shouldBackupOnAppOpen() &&
+                infrastructureRepository.isAccessAuthorized()
+            ) {
+                BackupCoordinator.run { syncRepository.backupFullDatabase(user.id) }
+            }
         }
     }
 }

@@ -178,7 +178,7 @@ private fun UpdateDialog(
 }
 
 private fun frequencyLabel(frequency: BackupFrequency) = when (frequency) {
-    BackupFrequency.ON_APP_OPEN -> "Al abrir la app (máx. 2/día)"
+    BackupFrequency.ON_APP_OPEN -> "Al abrir la app"
     BackupFrequency.DAILY -> "Diaria"
     BackupFrequency.WEEKLY -> "Semanal"
     BackupFrequency.MONTHLY -> "Mensual"
